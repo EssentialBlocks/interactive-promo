@@ -10,7 +10,8 @@ import {
 	MediaUpload,
 } from "@wordpress/block-editor";
 import { ToolbarGroup, ToolbarItem, ToolbarButton } from "@wordpress/components";
-import { select } from "@wordpress/data";
+import { select, useSelect } from "@wordpress/data";
+import { store as coreStore } from "@wordpress/core-data";
 
 /**
  * Internal dependencies
@@ -65,13 +66,30 @@ const Edit = (props) => {
 		className: classnames(className, `eb-guten-block-main-parent-wrapper`),
 	});
 
-	// Picking an image also takes its alt text, unless the user already set one.
-	const onSelectImage = (media) =>
+	// The alt text of the image now in the block, to tell a typed alt from one that
+	// came with the image.
+	const currentMediaAlt = useSelect(
+		(storeSelect) => {
+			if (!imageID) return undefined;
+			const media = storeSelect(coreStore).getMedia(imageID, { context: "view" });
+			return media ? media.alt_text : undefined;
+		},
+		[imageID]
+	);
+
+	// Replacing the image takes the new image's alt text unless the user typed one.
+	// "image" was the attribute's old default, so it counts as not typed.
+	const onSelectImage = (media) => {
+		const altFromImage =
+			!imageAltTag ||
+			imageAltTag === "image" ||
+			(currentMediaAlt !== undefined && imageAltTag === currentMediaAlt);
 		setAttributes({
 			imageURL: media.url,
 			imageID: media.id,
-			...(!imageAltTag && media.alt ? { imageAltTag: media.alt } : {}),
+			...(altFromImage ? { imageAltTag: media.alt || "" } : {}),
 		});
+	};
 
 	if (!imageURL) {
 		// The placeholder still needs the block wrapper, or the block cannot be

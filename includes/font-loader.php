@@ -29,8 +29,13 @@ if ( ! class_exists( 'Interactive_Font_Loader' ) ) {
 
         /**
          * Style handle for the combined Google Fonts request.
+         *
+         * Prefixed with this plugin's slug. Essential Blocks registers its own request
+         * under `eb-block-fonts` at wp_footer, and style registration is first-wins:
+         * sharing the name let this block's request, registered earlier during render,
+         * replace Essential Blocks' and drop the fonts of every other EB block.
          */
-        const HANDLE = 'eb-block-fonts';
+        const HANDLE = 'interactive-promo-google-fonts';
 
         protected static $instances = null;
 

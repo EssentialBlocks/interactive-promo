@@ -69,7 +69,19 @@ class Interactive_Promo_Helper
                 true
             );
 
-            wp_localize_script('interactive-promo-blocks-controls-util', 'EssentialBlocksLocalize', array(
+            /*
+             * `InteractivePromoLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * wp_localize_script() prints a plain global `var`. Every Essential
+             * Blocks plugin printed the same name, so the last one printed replaced
+             * everyone else's data, and the controls bundles read it lazily, long
+             * after every `-js-extra` block has run. The build rebinds the bundle's
+             * free `EssentialBlocksLocalize` / `eb_conditional_localize` references
+             * onto `InteractivePromoLocalize` / `InteractivePromoConditionalLocalize`
+             * (config/localize.js, config/modules.webpack.config.js); keep the
+             * names in sync.
+             */
+            wp_localize_script('interactive-promo-blocks-controls-util', 'InteractivePromoLocalize', array(
                 // `eb_wp_version` stays a float for backward compatibility with existing
                 // controls JS. It is lossy ("6.10" -> 6.1); prefer the raw string below
                 // with a version_compare-style check for anything new.
@@ -88,14 +100,22 @@ class Interactive_Promo_Helper
                     'tablet' => 1024,
                     'mobile' => 767,
                 ),
+                // The controls bundle builds image and asset paths from this.
+                'eb_plugins_url'        => INTERACTIVE_PROMO_BLOCKS_ADMIN_URL,
+                // typography-control-v2 hides the Google font list only on "false".
+                'googleFont'            => 'true',
+                // ebConditionalRegisterBlockType() destructures `all_blocks` and
+                // supportPanel indexes `all_blocks_default`; both must be objects.
+                'all_blocks'            => (object) array(),
+                'all_blocks_default'    => (object) array(),
             ));
 
             if ($pagenow == 'post-new.php' || $pagenow == 'post.php') {
-                wp_localize_script('interactive-promo-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('interactive-promo-blocks-controls-util', 'InteractivePromoConditionalLocalize', array(
                     'editor_type' => 'edit-post'
                 ));
             } else if ($pagenow == 'site-editor.php' || $pagenow == 'themes.php') {
-                wp_localize_script('interactive-promo-blocks-controls-util', 'eb_conditional_localize', array(
+                wp_localize_script('interactive-promo-blocks-controls-util', 'InteractivePromoConditionalLocalize', array(
                     'editor_type' => 'edit-site'
                 ));
             }

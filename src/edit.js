@@ -157,6 +157,10 @@ const Edit = (props) => {
 												target={newWindow ? "_blank" : "_self"}
 												rel="noopener noreferrer"
 												aria-label={header}
+												// The effects stylesheet stretches this link over the whole
+												// promo in the canvas too; a click there must select the
+												// block, not load the link inside the editor.
+												onClick={(event) => event.preventDefault()}
 											/>
 										)}
 									</figcaption>

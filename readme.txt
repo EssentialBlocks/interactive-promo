@@ -3,7 +3,7 @@ Contributors: wpdevteam, re_enter_rupok, Asif2BD, rahat89, RahatSheikhLeon
 Tags: block, blocks, promo, card, cta
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -91,6 +91,9 @@ Yes, it will work with any standard WordPress theme.
 
 
 == Changelog ==
+
+= 1.3.5 - 22/12/2026 =
+* Improved: Compatibility with WordPress 7.2
 
 = 1.3.4 - 22/12/2026 =
 * Fixed: Google Fonts requesting unavailable variants

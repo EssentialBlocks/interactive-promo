@@ -82,29 +82,20 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      # Builds dist/index.js + dist/index.asset.php from src/.
-      - name: Build root bundle
-        run: npm run build
-
-      # `controls` is a git submodule with its own package.json, lockfile and
-      # node_modules. It is NOT covered by the root build: the root webpack
-      # entry is ./src/index.js only. Without these two steps dist/modules.js,
-      # dist/modules.css and dist/frontend.js ship as whatever was last
-      # committed, which silently goes stale when the submodule pointer moves.
-      #
-      # Running in `controls/` means npm resolves that project's own webpack and
-      # @wordpress/scripts, never the root project's.
+      # `controls` is a git submodule with its own package.json and lockfile, so
+      # the root install does not cover it. The build below needs it installed.
       #
       # The install needs legacy peer-dep resolution (react-sortable-hoc@2 peers
       # react ^16||^17 against @wordpress/* peering react ^18); that is declared
       # in controls/.npmrc rather than passed here, so local and CI installs
       # resolve identically.
       - name: Install controls dependencies
-        working-directory: controls
-        run: npm ci
+        run: npm ci --prefix controls
 
-      - name: Build controls bundles
-        working-directory: controls
+      # Builds the root bundle, then the controls bundle through
+      # config/modules.webpack.config.js. Don't also run the build inside
+      # controls/: its own config would overwrite dist/modules.js.
+      - name: Build bundles
         run: npm run build
 
       # Fail loudly rather than shipping a half-built dist/. A webpack run that

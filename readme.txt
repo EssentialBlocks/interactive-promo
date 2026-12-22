@@ -92,7 +92,7 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
-= 1.3.4 - 17/12/2026 =
+= 1.3.4 - 22/12/2026 =
 * Fixed: Google Fonts requesting unavailable variants
 * Fixed: Google Fonts conflict with Essential Blocks
 * Fixed: Image alt text when replacing image

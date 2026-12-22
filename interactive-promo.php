@@ -4,7 +4,7 @@
  * Plugin Name:     Interactive Promo
  * Plugin URI:      https://essential-blocks.com
  * Description:     Engage your potential audience with an exciting promo.
- * Version:         1.3.3
+ * Version:         1.3.4
  * Author:          WPDeveloper
  * Author URI:      https://wpdeveloper.net
  * License:         GPL-3.0-or-later
@@ -41,7 +41,7 @@ if ( file_exists( __DIR__ . '/lib/style-handler/style-handler.php' ) ) {
 }
 
 function create_block_interactive_promo_block_init() {
-    define( 'INTERACTIVE_PROMO_BLOCKS_VERSION', "1.3.3" );
+    define( 'INTERACTIVE_PROMO_BLOCKS_VERSION', "1.3.4" );
     define( 'INTERACTIVE_PROMO_BLOCKS_ADMIN_URL', plugin_dir_url( __FILE__ ) );
     define( 'INTERACTIVE_PROMO_BLOCKS_ADMIN_PATH', dirname( __FILE__ ) );
 
@@ -71,6 +71,7 @@ function create_block_interactive_promo_block_init() {
         $all_dependencies,
         isset( $script_asset['version'] ) ? $script_asset['version'] : INTERACTIVE_PROMO_BLOCKS_VERSION
     );
+    wp_set_script_translations( 'interactive-promo-block-editor-js', 'interactive-promo' );
 
     $load_animation_js = INTERACTIVE_PROMO_BLOCKS_ADMIN_URL . 'assets/js/eb-animation-load.js';
     wp_register_script(
@@ -107,8 +108,11 @@ function create_block_interactive_promo_block_init() {
                 wp_enqueue_style( 'hover-effects-style' );
                 wp_enqueue_style( 'essential-blocks-animation' );
                 wp_enqueue_script( 'essential-blocks-eb-animation' );
+                // Google fonts are derived from this block's own typography
+                // attributes, so published posts work without a re-save.
+                Interactive_Font_Loader::enqueue_for_attributes( $attributes );
             }
-            return Interactive_Promo_Helper::sanitize_links( $content );
+            return Interactive_Promo_Helper::label_links( Interactive_Promo_Helper::sanitize_links( $content ) );
         }
     ];
 
